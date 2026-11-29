@@ -1,0 +1,17 @@
+name: maps
+services:
+  nextjs:
+    image: "${IMAGE_TAG:-maps:local}"
+    build:
+      context: .
+    ports:
+      - "3000:3000"
+    environment:
+      # dora as seen from INSIDE this container — localhost would point at
+      # the container itself. host.docker.internal reaches a dora on the
+      # host machine; use the service name instead when composed together
+      # with dora (e.g. http://api:8000 in the procal umbrella).
+      DORA_INTERNAL_URL: "http://host.docker.internal:8000"
+      NODE_ENV: "production"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # no-op on Docker Desktop, needed on Linux

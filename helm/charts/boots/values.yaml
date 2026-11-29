@@ -1,0 +1,79 @@
+replicaCount: 1
+image:
+  name: boots
+
+serviceAccount:
+  create: true
+  automount: true
+  name: procal-boots
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# boots serves /health and /metrics on HTTP_ADDR (default :8080) via the obs
+# HTTP server, started alongside the SQS consumer. /health returns a static
+# 200 {"status":"ok"} while the process is up (liveness), so the check passes
+# as soon as the listener is bound.
+#
+# startupProbe covers the boot window (config load + OTel tracing setup) so a
+# slow start does not trip liveness; once it passes, liveness takes over.
+startupProbe:
+  httpGet:
+    path: /health
+    port: health
+  periodSeconds: 3
+  failureThreshold: 10
+livenessProbe:
+  httpGet:
+    path: /health
+    port: health
+  periodSeconds: 20
+  timeoutSeconds: 5
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health
+    port: health
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+topologySpread:
+  enabled: true
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+
+configMap:
+  create: true
+
+containerPort:
+  name: health
+  number: 8080
+
+autoscaling:
+  enabled: false
+
+secret:
+  enabled: false
+
+revisionHistoryLimit: 3
+
+smtp:
+  port: 587
+  fromName: Procal

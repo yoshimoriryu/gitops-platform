@@ -1,0 +1,15 @@
+apiVersion: v1
+data:
+  APP_ENV: development
+  AWS_REGION: ap-southeast-3
+  SQS_QUEUE_URL: https://sqs.ap-southeast-3.amazonaws.com/123456789012/procal-boots-sqs
+  SECRET_NAME: procal-secrets
+  SMTP_HOST: smtp.example.com
+  SMTP_PORT: "587"
+  SMTP_FROM_ADDRESS: no-reply@app.example.com
+  SMTP_FROM_NAME: Procal
+  MAPS_URL: https://app.example.com
+kind: ConfigMap
+metadata:
+  name: boots-config
+  namespace: procal

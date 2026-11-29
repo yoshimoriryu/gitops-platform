@@ -1,0 +1,21 @@
+{{- if .Values.configMap.create }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "shared.fullname" . }}-config
+  labels:
+    {{- include "shared.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation
+data:
+  APP_ENV: {{ .Values.global.appEnv | quote }}
+  AWS_REGION: {{ .Values.global.region | quote }}
+  SQS_QUEUE_URL: {{ required "global.sqsQueueUrl is required -- set it in infra-config envs/<env>/procal-values.yaml" .Values.global.sqsQueueUrl | quote }}
+  SECRET_NAME: {{ required "global.secretName is required -- set it in infra-config envs/<env>/procal-values.yaml" .Values.global.secretName | quote }}
+  MAPS_URL: {{ include "shared.mapsUrl" . | quote }}
+  {{- range $k, $v := .Values.config }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}
+{{- end }}

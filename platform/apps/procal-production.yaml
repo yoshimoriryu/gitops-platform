@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: procal
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/yoshimoriryu/gitops-platform.git
+      targetRevision: main
+      path: helm
+      helm:
+        releaseName: procal
+        valueFiles:
+          - values.yaml
+          - $values/platform/envs/production/procal-values.yaml
+    - repoURL: https://github.com/yoshimoriryu/gitops-platform.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://production.cluster.example.com
+    namespace: procal
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas

@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-seed-job
+  namespace: procal
+spec:
+  template:
+    spec:
+      serviceAccountName: dora
+      containers:
+      - command:
+        - python
+        - seed.py
+        image: 123456789012.dkr.ecr.ap-southeast-3.amazonaws.com/procal/dora:1.0.0
+        name: db-seed-job
+        envFrom:
+        - configMapRef:
+            name: dora-config
+      restartPolicy: Never

@@ -1,0 +1,20 @@
+apiVersion: v1
+data:
+  APP_ENV: {{ .Values.global.appEnv }}
+  AWS_REGION: {{ .Values.global.region }}
+  SQS_QUEUE_URL: {{ .Values.global.sqsQueueUrl }}
+  SECRET_NAME: {{ .Values.global.secretName }}
+  SMTP_HOST: {{ .Values.smtp.host }}
+  SMTP_PORT: {{ .Values.smtp.port | quote }}
+  SMTP_FROM_ADDRESS: {{ .Values.smtp.fromAddress }}
+  SMTP_FROM_NAME: {{ .Values.smtp.fromName }}
+  MAPS_URL: {{ printf "https://%s" .Values.global.hostname }}
+kind: ConfigMap
+metadata:
+  name: {{ include "shared.fullname" . }}-config
+  labels:
+    {{- include "shared.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation

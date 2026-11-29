@@ -1,0 +1,64 @@
+networks:
+  default:
+    name: procal-local
+
+services:
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.6.5
+    ports:
+      - "9324:9324"
+    volumes:
+      - ./elasticmq.conf:/opt/elasticmq.conf:ro
+
+  mailpit:
+    image: axllent/mailpit:v1.30
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  boots:
+    build: .
+    image: procal-boots:dev
+    depends_on:
+      elasticmq:
+        condition: service_started
+      mailpit:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      AWS_REGION: ap-southeast-3
+      AWS_ENDPOINT_URL: http://elasticmq:9324
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      SQS_QUEUE_URL: http://elasticmq:9324/000000000000/boots-notifications
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USERNAME: local
+      SMTP_PASSWORD: local
+      SMTP_FROM_ADDRESS: no-reply@procal.local
+      SMTP_FROM_NAME: Procal (local)
+      MAPS_URL: http://localhost:5173
+      LOG_LEVEL: debug
+      # Point at an OTLP/HTTP receiver (Alloy/Tempo :4318) to enable tracing.
+      # OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+    ports:
+      - "8080:8080"   # /health, /metrics
+
+  seed:
+    image: amazon/aws-cli:2.17.16
+    depends_on:
+      - elasticmq
+    restart: on-failure
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: ap-southeast-3
+    command:
+      - sqs
+      - send-message
+      - --endpoint-url
+      - http://elasticmq:9324
+      - --queue-url
+      - http://elasticmq:9324/000000000000/boots-notifications
+      - --message-body
+      - '{"type":"login_code","to":"user@example.com","name":"User","code":"123456"}'

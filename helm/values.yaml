@@ -1,0 +1,39 @@
+global:
+  appEnv: development
+  region: ap-southeast-3
+
+  image:
+    repository: procal
+    pullPolicy: IfNotPresent
+
+  gateway:
+    enabled: true
+    name: procal
+    className: nginx
+    scheme: internet-facing
+    targetType: ip
+    httpPort: 80
+    httpsPort: 443
+    redirectHttpToHttps: true
+    redirectRouteName: https-redirect
+
+gateway:
+  enabled: false
+  createGatewayClass: false
+  className: alb
+  controllerName: gateway.k8s.aws/alb
+  scheme: internet-facing
+  httpPort: 80
+  httpsPort: 443
+  loadBalancerSubnets: []
+
+dora:
+  enabled: true
+
+maps:
+  enabled: true
+  httpRoute:
+    enabled: true
+
+boots:
+  enabled: true

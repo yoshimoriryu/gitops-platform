@@ -1,0 +1,3 @@
+{{- if and .Values.gateway.enabled .Values.gateway.createGatewayClass -}}
+{{- include "shared.gatewayClass" . }}
+{{- end }}

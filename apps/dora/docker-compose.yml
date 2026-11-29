@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: dora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dora-local-dev}
+      POSTGRES_DB: dora
+    volumes:
+      - dora-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dora -d dora"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  # Local SQS-compatible queue. Prod uses real AWS SQS (no endpoint override).
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.7.1
+    ports:
+      - "9324:9324"
+
+  # One-shot job: schema migrations. Reuses the api image.
+  migrate:
+    build: .
+    command: alembic upgrade head
+    environment: &app-env
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://dora:${POSTGRES_PASSWORD:-dora-local-dev}@db:5432/dora
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
+      MAPS_URL: ${MAPS_URL:-http://localhost:3000}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Admin}
+      BOOTSTRAP_PM_EMAIL: ${BOOTSTRAP_PM_EMAIL:-}
+      BOOTSTRAP_PM_NAME: ${BOOTSTRAP_PM_NAME:-PM}
+      BOOTSTRAP_APPROVER_EMAIL: ${BOOTSTRAP_APPROVER_EMAIL:-}
+      BOOTSTRAP_APPROVER_NAME: ${BOOTSTRAP_APPROVER_NAME:-Approver}
+      SQS_QUEUE_URL: ${SQS_QUEUE_URL:-http://elasticmq:9324/000000000000/dora-notifications}
+      SQS_ENDPOINT_URL: ${SQS_ENDPOINT_URL:-http://elasticmq:9324}
+      AWS_REGION: ${AWS_REGION:-ap-southeast-3}
+      # Observability: text logs are easier on the eye locally; prod keeps json.
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-text}
+      # Set to an OTLP/HTTP receiver (Alloy/Tempo, e.g. http://alloy:4318) to enable traces.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      # Dummy creds so botocore can sign; ElasticMQ ignores them.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-shot job: reference data + bootstrap users.
+  seed:
+    build: .
+    command: python seed.py
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment: *app-env
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
+
+volumes:
+  dora-pgdata:

@@ -1,0 +1,10 @@
+*.key
+*.crt
+*.pem
+
+# k6 summary exports are kept as evidence for the zero-downtime run — not ignored.
+# Note: kubectl parses .json when reading a directory, so `kubectl apply -R -f .`
+# fails on them. See README § "Why not kubectl apply -R -f ."
+
+*.local.yaml
+*.bak

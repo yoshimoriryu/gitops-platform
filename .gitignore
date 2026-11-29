@@ -1,0 +1,19 @@
+# Terraform state and local variable files
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!*.tfvars.example
+
+# Environment files
+.env*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+__pycache__/
+.venv/

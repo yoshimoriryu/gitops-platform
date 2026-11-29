@@ -1,0 +1,27 @@
+# ssl-redirect: '443' gives HTTP->HTTPS redirect natively via one annotation -
+# no separate redirect rule needed, unlike the Gateway API two-listener approach on gateway-api.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: procal
+  namespace: procal
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-3:123456789012:certificate/00000000-0000-0000-0000-000000000000
+    alb.ingress.kubernetes.io/tags: Owner=platform
+spec:
+  rules:
+  - host: app.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: maps
+            port:
+              number: 3000

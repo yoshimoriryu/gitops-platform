@@ -1,0 +1,23 @@
+apiVersion: v2
+name: procal
+description: Procal chart which includes dora (API), maps (BFF), boots (SQS→SMTP worker)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+dependencies:
+  - name: shared
+    version: 0.1.0
+    repository: "file://charts/shared"
+  - name: dora
+    version: 0.1.0
+    repository: "file://charts/dora"
+    condition: dora.enabled
+  - name: maps
+    version: 0.1.0
+    repository: "file://charts/maps"
+    condition: maps.enabled
+  - name: boots
+    version: 0.1.0
+    repository: "file://charts/boots"
+    condition: boots.enabled

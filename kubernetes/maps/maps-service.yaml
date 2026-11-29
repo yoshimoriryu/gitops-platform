@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: maps
+  name: maps
+  namespace: procal
+spec:
+  ports:
+  - name: maps-port
+    port: 3000
+    protocol: TCP
+    targetPort: http
+  selector:
+    app: maps
+  type: ClusterIP

@@ -1,0 +1,125 @@
+# boots (Go SQS -> SMTP worker) — CI: go vet + go test, then build a
+# multi-arch image and push it to ECR.
+#
+# Runner: shared runner, KUBERNETES executor (tag k8s) on the arm64
+# EKS cluster. Every job is a pod: `image:` is the job container, `services:`
+# are sidecars in the same pod. There is no host Docker daemon; the build job
+# brings its own (docker:dind service, needs privileged=true in the runner
+# config). AWS credentials come from EKS Pod Identity: the runner's service
+# account has a pod-identity association, so job pods get
+# AWS_CONTAINER_CREDENTIALS_FULL_URI + AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE
+# injected and the AWS SDK picks them up on its own. No static keys anywhere.
+
+stages: [test, build]
+
+default:
+  tags: [k8s]
+  interruptible: true
+
+variables:
+  AWS_REGION: ap-southeast-3
+  ECR_REGISTRY: 123456789012.dkr.ecr.ap-southeast-3.amazonaws.com
+  IMAGE_NAME: procal/boots
+  IMAGE: $ECR_REGISTRY/$IMAGE_NAME
+  # The runner nodes are Graviton (arm64). The Go stage cross-compiles
+  # natively, but the amd64 alpine runtime stage is QEMU-emulated and slow.
+  # Override to `linux/arm64` (pipeline/CI variable) for a quick demo build;
+  # that also skips the QEMU (binfmt) install in build-push.
+  PLATFORMS: linux/arm64,linux/amd64
+  # bookworm, not alpine: `go test -race` needs cgo + gcc, which bookworm ships.
+  GO_IMAGE: golang:1.25-bookworm
+  # Caches live under the checkout so GitLab `cache:` can archive them; the
+  # k8s executor gives every job a fresh pod, host paths would not survive.
+  # Archives go to the runner's S3 distributed cache ([runners.cache]
+  # Type="s3"), default pull-push policy. GitLab runs `git clean -ffdx` before
+  # restoring the cache, so .cache/ under the checkout is fine.
+  # -modcacherw: module cache is written read-only by default, which breaks
+  # the cache archive/restore step.
+  GOMODCACHE: $CI_PROJECT_DIR/.cache/gomod
+  GOCACHE: $CI_PROJECT_DIR/.cache/gobuild
+  GOFLAGS: -mod=readonly -modcacherw
+
+# One pipeline per change: MR pipelines for feature branches, branch
+# pipelines for main (tests only), plus semver tag pipelines (release:
+# build + push). Pushes to other branches do not start a pipeline.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    # Semver git tags (1.2.3) are releases: the tag becomes the image tag.
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+
+# ── test ─────────────────────────────────────────────────────────────────────
+# Tests need no external services (in-process fake sender, template-only
+# smtp tests).
+test:
+  stage: test
+  image: $GO_IMAGE
+  cache:
+    key:
+      files: [go.sum]
+    paths: [.cache/gomod, .cache/gobuild]
+  script:
+    - go vet ./...
+    - go test -race ./...
+
+# ── build ────────────────────────────────────────────────────────────────────
+# docker:dind sidecar is the daemon; the job container only has the CLI and
+# talks to it over TLS. dind writes the client certs into /certs/client, which
+# the runner must share between the two containers: runner config needs
+#   [[runners.kubernetes.volumes.empty_dir]]
+#     name = "docker-certs"  mount_path = "/certs/client"  medium = "Memory"
+# and `privileged = true` (dind and `binfmt --install` both need it).
+#
+# buildx with the docker-container driver (BuildKit): the Dockerfile uses
+# --platform=$BUILDPLATFORM, TARGETOS/TARGETARCH cross-compilation and
+# RUN --mount=type=cache; the legacy builder supports none of these.
+# `binfmt --install all` registers QEMU handlers in the node kernel
+# (binfmt_misc is kernel-global, so doing it inside privileged dind is
+# enough); idempotent, cheap on re-run.
+#
+# ECR auth: docker-credential-ecr-login (one 8 MB static binary from the Alpine
+# repo; aws-cli was 60 packages incl. python3) registered as a credHelper in
+# ~/.docker/config.json. Docker/buildx call it per registry, it mints a token
+# via the AWS SDK. No `docker login`.
+build-push:
+  stage: build
+  image: docker:27-cli
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: /certs/client
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+  before_script:
+    # dind needs a few seconds to generate certs and start listening.
+    - timeout 90 sh -c 'until docker info >/dev/null 2>&1; do sleep 1; done' || { echo "docker:dind did not come up in 90s"; docker info; exit 1; }
+    # Helper reads AWS creds from the env via the SDK: Pod Identity injects
+    # AWS_CONTAINER_CREDENTIALS_FULL_URI + AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE.
+    - apk add --no-cache docker-credential-ecr-login >/dev/null
+    - mkdir -p ~/.docker && printf '{"credHelpers":{"%s":"ecr-login"}}' "$ECR_REGISTRY" > ~/.docker/config.json
+    # QEMU handlers only when an amd64 target is requested.
+    - case "$PLATFORMS" in *amd64*) docker run --privileged --rm tonistiigi/binfmt --install all >/dev/null ;; esac
+    # buildx refuses TLS settings taken from env vars; give it a named context.
+    - docker context create ci-ctx --docker "host=$DOCKER_HOST,ca=$DOCKER_CERT_PATH/ca.pem,cert=$DOCKER_CERT_PATH/cert.pem,key=$DOCKER_CERT_PATH/key.pem" >/dev/null
+    - docker buildx create --name ci --driver docker-container --use --bootstrap ci-ctx
+  # Release = semver git tag (same convention as maps): push :<tag> and
+  # :latest, refresh the registry layer cache. buildx (docker-container driver)
+  # resolves registry creds on the client via the same config.json, so --push
+  # and --cache-to type=registry need no separate login.
+  # image-manifest=true + oci-mediatypes=true make the cache manifest one ECR accepts.
+  script:
+    - >
+      docker buildx build
+      --platform "$PLATFORMS"
+      --provenance=false --sbom=false
+      --tag "$IMAGE:$CI_COMMIT_TAG" --tag "$IMAGE:latest"
+      --cache-from "type=registry,ref=$IMAGE:buildcache"
+      --cache-to "type=registry,ref=$IMAGE:buildcache,mode=max,image-manifest=true,oci-mediatypes=true"
+      --push
+      .
+    - echo "pushed $IMAGE:$CI_COMMIT_TAG and $IMAGE:latest"

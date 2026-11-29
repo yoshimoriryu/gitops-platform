@@ -1,0 +1,63 @@
+{{- /*
+Common HTTPRoute head: apiVersion/kind/metadata + parentRefs + hostnames,
+up to (but not including) `rules:`. Called with a dict:
+  ctx         - root context ($)
+  name        - metadata.name
+  sectionName - which Gateway listener the Route binds to (http | https)
+The caller emits `rules:` and the rule body itself, so each Route varies only
+name, sectionName and its rules.
+*/ -}}
+{{- define "maps.httproute.head" -}}
+{{- $ctx := .ctx -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "shared.labels" $ctx | nindent 4 }}
+  {{- with $ctx.Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    - name: {{ include "shared.fullname" $ctx }}
+      sectionName: {{ .sectionName }}
+  hostnames:
+    {{- with $ctx.Values.httpRoute.hostnames }}
+    {{- toYaml . | nindent 4 }}
+    {{- else }}
+    - {{ $ctx.Values.global.hostname }}
+    {{- end }}
+{{- end -}}
+
+{{- if .Values.httpRoute.enabled -}}
+{{- $fullName := include "shared.fullname" . -}}
+{{- $svcPort := .Values.service.port -}}
+{{- if .Values.httpRoute.redirectHttpToHttps }}
+{{- include "maps.httproute.head" (dict "ctx" . "name" (printf "%s-redirect" $fullName) "sectionName" "http") }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+{{- end }}
+{{- include "maps.httproute.head" (dict "ctx" . "name" $fullName "sectionName" (ternary "https" "http" .Values.httpRoute.redirectHttpToHttps)) }}
+  rules:
+    {{- range .Values.httpRoute.rules }}
+    {{- with .matches }}
+    - matches:
+      {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .filters }}
+      filters:
+      {{- toYaml . | nindent 8 }}
+    {{- end }}
+      backendRefs:
+        - name: {{ $fullName }}
+          port: {{ $svcPort }}
+          weight: 1
+    {{- end }}
+{{- end }}

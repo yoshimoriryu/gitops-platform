@@ -1,0 +1,45 @@
+global:
+  appEnv: development
+  region: ap-southeast-3
+  accountId: "123456789012"
+  hostname: dev.example.com
+  secretName: procal-secrets
+  sqsQueueUrl: https://sqs.ap-southeast-3.amazonaws.com/123456789012/procal-boots-sqs
+  image:
+    registry: 123456789012.dkr.ecr.ap-southeast-3.amazonaws.com
+    repository: procal
+    pullPolicy: IfNotPresent
+
+gateway:
+  enabled: true
+  createGatewayClass: true
+  certificateArn: arn:aws:acm:ap-southeast-3:123456789012:certificate/00000000-0000-0000-0000-000000000000
+
+dora:
+  image:
+    tag: "1.0.2"
+  config:
+    RDS_HOST: db.example.com
+    BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+    BOOTSTRAP_ADMIN_NAME: Admin
+    BOOTSTRAP_PM_EMAIL: pm@example.com
+    BOOTSTRAP_PM_NAME: PM
+    BOOTSTRAP_APPROVER_EMAIL: approver@example.com
+    BOOTSTRAP_APPROVER_NAME: Approver
+  seedJob:
+    enabled: false
+
+maps:
+  image:
+    tag: "1.0.2"
+  httpRoute:
+    enabled: true
+
+boots:
+  image:
+    tag: "1.0.3"
+  smtp:
+    host: smtp.example.com
+    port: 587
+    fromAddress: no-reply@dev.example.com
+    fromName: Procal

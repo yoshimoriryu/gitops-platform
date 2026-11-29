@@ -1,0 +1,36 @@
+# Compiled binaries
+/boots
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go test & coverage output
+*.test
+*.out
+coverage.*
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Vendored dependencies (uncomment if you run `go mod vendor`)
+# vendor/
+
+# Secrets & local env — NEVER commit a real .env
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Logs
+*.log
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.idea/
+.vscode/

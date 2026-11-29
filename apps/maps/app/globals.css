@@ -1,0 +1,47 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #0b0f1e;
+    color: white;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    background: linear-gradient(135deg, #c060e0 0%, #5b8df5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #c060e0 0%, #5b8df5 100%);
+    @apply text-white font-semibold rounded-lg px-5 py-2.5 text-sm transition-opacity hover:opacity-90 disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply border border-white/20 text-white font-medium rounded-lg px-5 py-2.5 text-sm transition-colors hover:border-white/40 hover:bg-white/5 disabled:opacity-50;
+  }
+
+  .card {
+    @apply bg-sqe-card border border-sqe-border rounded-xl;
+  }
+
+  .input {
+    @apply w-full bg-sqe-navy border border-sqe-border text-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sqe-blue/50 placeholder-white/20;
+  }
+
+  .glow-purple {
+    box-shadow: 0 0 120px 40px rgba(192, 96, 224, 0.12);
+  }
+
+  .glow-blue {
+    box-shadow: 0 0 120px 40px rgba(91, 141, 245, 0.12);
+  }
+}

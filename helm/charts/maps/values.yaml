@@ -1,0 +1,135 @@
+image:
+  name: maps
+
+replicaCount: 1
+revisionHistoryLimit: 3
+
+nameOverride: ""
+fullnameOverride: ""
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: procal-maps
+
+configMap:
+  create: false
+secret:
+  enabled: false
+
+env:
+  - name: DORA_INTERNAL_URL
+    value: http://dora:8000
+  - name: NODE_ENV
+    value: production
+  - name: NODE_OPTIONS
+    value: "--max-old-space-size=512"
+
+containerPort:
+  name: http
+  number: 3000
+
+service:
+  type: ClusterIP
+  name: maps-port
+  port: 3000
+
+startupProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 2
+  failureThreshold: 15
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 2
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 20
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+lifecycle:
+  preStop:
+    exec:
+      command: ["sh", "-c", "sleep 5"]
+terminationGracePeriodSeconds: 30
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1500m
+    memory: 1Gi
+
+podSecurityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+topologySpread:
+  enabled: true
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+volumes: []
+volumeMounts: []
+
+httpRoute:
+  enabled: false
+  redirectHttpToHttps: true
+  annotations: {}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+gateway:
+  enabled: true
+  className: alb
+  targetType: ip
+  httpPort: 80
+  httpsPort: 443
+  allowedRoutesFrom: Same
+  annotations: {}
+
+# ALB Ingress alternative to the Gateway API (used where the cluster has no
+# Gateway API CRDs, e.g. the production cluster). Enable exactly one of
+# `gateway` or `ingress` per environment.
+ingress:
+  enabled: false
+  className: alb
+  path: /
+  pathType: Prefix
+  annotations: {}

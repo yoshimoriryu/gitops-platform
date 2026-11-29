@@ -1,0 +1,15 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+overrides:
+  postcss@<8.5.18: ">=8.5.18"
+  sharp@<0.35.0: ">=0.35.0"
+
+# Install optional native binaries (sharp) for both runtime targets, not just
+# the machine running `pnpm install`; the Dockerfile builds on one arch and
+# ships to both.
+supportedArchitectures:
+  os: [linux]
+  cpu: [x64, arm64]
+  libc: [glibc]

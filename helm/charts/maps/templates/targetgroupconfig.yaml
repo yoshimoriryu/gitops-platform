@@ -1,0 +1,14 @@
+{{- if .Values.gateway.enabled -}}
+apiVersion: gateway.k8s.aws/v1
+kind: TargetGroupConfiguration
+metadata:
+  name: {{ include "shared.fullname" . }}
+  labels:
+    {{- include "shared.labels" . | nindent 4 }}
+spec:
+  targetReference:
+    kind: Service
+    name: {{ include "shared.fullname" . }}
+  defaultConfiguration:
+    targetType: {{ .Values.gateway.targetType }}
+{{- end }}

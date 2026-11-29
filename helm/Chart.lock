@@ -1,0 +1,15 @@
+dependencies:
+- name: shared
+  repository: file://charts/shared
+  version: 0.1.0
+- name: dora
+  repository: file://charts/dora
+  version: 0.1.0
+- name: maps
+  repository: file://charts/maps
+  version: 0.1.0
+- name: boots
+  repository: file://charts/boots
+  version: 0.1.0
+digest: sha256:66fbdb20f082bb1109f5e828828f631cff512ab64496003bb8afa0186b54ed27
+generated: "2026-09-02T14:25:18.074313+07:00"

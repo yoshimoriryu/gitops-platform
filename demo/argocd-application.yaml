@@ -1,0 +1,31 @@
+# Applied by `demo/up.sh --argocd`. __REPO_URL__ and __REVISION__ are filled in
+# by the script. The repo must be readable by Argo CD: public, or pass
+# DEMO_REPO_TOKEN so the script registers credentials.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: procal-kind
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: __REPO_URL__
+      targetRevision: __REVISION__
+      path: helm
+      helm:
+        releaseName: procal
+        valueFiles:
+          - values.yaml
+          - $values/demo/values-kind.yaml
+    - repoURL: __REPO_URL__
+      targetRevision: __REVISION__
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: procal
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

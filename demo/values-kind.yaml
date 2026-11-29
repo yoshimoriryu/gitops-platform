@@ -1,0 +1,75 @@
+# Values for the local kind demo. Layered on helm/values.yaml; the EKS values in
+# platform/envs/ are untouched. Everything AWS-shaped is replaced by a stand-in
+# from demo/deps.yaml. The credentials below are throwaway local ones.
+global:
+  appEnv: development
+  region: ap-southeast-3
+  hostname: procal.localhost
+  secretName: unused-on-kind
+  # ElasticMQ, same queue for dora (producer) and boots (consumer).
+  sqsQueueUrl: http://elasticmq:9324/000000000000/boots-notifications
+  image:
+    # Images are built from apps/ and loaded with `kind load`, never pulled.
+    registry: local
+    repository: procal
+    pullPolicy: Never
+
+# No ALB, no Gateway API, no GatewayClass: maps is a NodePort instead.
+gateway:
+  enabled: false
+  createGatewayClass: false
+
+dora:
+  image:
+    tag: demo
+  replicaCount: 1
+  autoscaling: {enabled: false}
+  pdb: {enabled: false}
+  # DATABASE_URL, JWT_SECRET and the dummy AWS keys come from the procal-demo
+  # Secret created by demo/up.sh, so dora skips AWS Secrets Manager.
+  secret:
+    enabled: true
+    name: procal-demo
+    optional: false
+  config:
+    RDS_HOST: postgres
+    SQS_ENDPOINT_URL: http://elasticmq:9324
+    LOG_FORMAT: text
+    BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+    BOOTSTRAP_ADMIN_NAME: Admin
+    BOOTSTRAP_PM_EMAIL: pm@example.com
+    BOOTSTRAP_PM_NAME: PM
+    BOOTSTRAP_APPROVER_EMAIL: approver@example.com
+    BOOTSTRAP_APPROVER_NAME: Approver
+  seedJob:
+    enabled: true
+
+maps:
+  image:
+    tag: demo
+  replicaCount: 1
+  autoscaling: {enabled: false}
+  pdb: {enabled: false}
+  gateway: {enabled: false}
+  httpRoute: {enabled: false}
+  ingress: {enabled: false}
+  service:
+    type: NodePort
+    nodePort: 30080
+
+boots:
+  image:
+    tag: demo
+  # SMTP_USERNAME/SMTP_PASSWORD (from the Secret) make boots skip Secrets
+  # Manager; AWS_ENDPOINT_URL points its SQS client at ElasticMQ.
+  secret:
+    enabled: true
+    name: procal-demo
+    optional: false
+  env:
+    - {name: AWS_ENDPOINT_URL, value: "http://elasticmq:9324"}
+  smtp:
+    host: localhost
+    port: 1025
+    fromAddress: no-reply@procal.localhost
+    fromName: Procal (kind demo)

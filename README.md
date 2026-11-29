@@ -37,7 +37,7 @@ flowchart LR
 
 Built with my teammates Elian Richard and Djie Valencia Santoso. We worked on concepts over tools, and split the work to finish on time; each of us could rebuild the whole platform.
 
-The platform half (`helm/`, `kubernetes/`, `platform/`) is the work of all three of us. The three applications are my own.
+The platform half (`helm/`, `kubernetes/`, `platform/`) is the work of all three of us. The application source (`boots`, `dora`, `maps`) came with the programme; we built the platform that ships and runs it.
 
 ## History and placeholders
 

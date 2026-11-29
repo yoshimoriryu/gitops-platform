@@ -11,7 +11,7 @@ export default async function NewEstimatePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-sqe-navy">
+    <div className="min-h-screen bg-navy">
       <Navbar user={user} />
       <CreateEstimateForm catalog={catalog} multipliers={multipliers} />
     </div>

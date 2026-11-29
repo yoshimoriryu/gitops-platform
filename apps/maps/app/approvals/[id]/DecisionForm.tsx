@@ -35,7 +35,7 @@ export default function DecisionForm({ approvalId }: { approvalId: number }) {
           className={`py-3 rounded-lg text-sm font-medium border transition-colors ${
             decision === "approved"
               ? "border-green-500 bg-green-500/10 text-green-400"
-              : "border-sqe-border text-white/40 hover:border-green-500/40"
+              : "border-border text-white/40 hover:border-green-500/40"
           }`}
         >
           ✓ Approve
@@ -45,7 +45,7 @@ export default function DecisionForm({ approvalId }: { approvalId: number }) {
           className={`py-3 rounded-lg text-sm font-medium border transition-colors ${
             decision === "rejected"
               ? "border-red-500 bg-red-500/10 text-red-400"
-              : "border-sqe-border text-white/40 hover:border-red-500/40"
+              : "border-border text-white/40 hover:border-red-500/40"
           }`}
         >
           ✕ Reject

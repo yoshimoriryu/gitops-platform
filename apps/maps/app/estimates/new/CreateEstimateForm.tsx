@@ -129,7 +129,7 @@ export default function CreateEstimateForm({
             {lineItems.map((li, i) => (
               <div
                 key={i}
-                className="grid grid-cols-2 gap-3 items-end md:grid-cols-[1fr_140px_100px_140px_32px] md:items-center border-t border-sqe-border pt-4 md:border-0 md:pt-0 first:border-0 first:pt-0"
+                className="grid grid-cols-2 gap-3 items-end md:grid-cols-[1fr_140px_100px_140px_32px] md:items-center border-t border-border pt-4 md:border-0 md:pt-0 first:border-0 first:pt-0"
               >
                 <label className="col-span-2 md:col-span-1 flex flex-col gap-1">
                   <span className="text-xs text-white/30 uppercase tracking-wide md:hidden">Role</span>
@@ -138,11 +138,11 @@ export default function CreateEstimateForm({
                     onChange={(e) => updateRow(i, { role_name: e.target.value })}
                     className="input"
                   >
-                    <option value="" className="bg-sqe-navy">
+                    <option value="" className="bg-navy">
                       Select role…
                     </option>
                     {roleNames.map((r) => (
-                      <option key={r} value={r} className="bg-sqe-navy">
+                      <option key={r} value={r} className="bg-navy">
                         {r}
                       </option>
                     ))}
@@ -156,7 +156,7 @@ export default function CreateEstimateForm({
                     className="input"
                   >
                     {SENIORITY.map((s) => (
-                      <option key={s} value={s} className="bg-sqe-navy">
+                      <option key={s} value={s} className="bg-navy">
                         {s}
                       </option>
                     ))}
@@ -197,7 +197,7 @@ export default function CreateEstimateForm({
           <button
             type="button"
             onClick={() => setLineItems((r) => [...r, emptyRow()])}
-            className="mt-4 text-sm text-sqe-blue hover:underline"
+            className="mt-4 text-sm text-blue hover:underline"
           >
             + Add row
           </button>
@@ -214,15 +214,15 @@ export default function CreateEstimateForm({
                   key={m.id}
                   className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                     selectedMultiplierIds.includes(m.id)
-                      ? "border-sqe-blue/50 bg-sqe-blue/5"
-                      : "border-sqe-border hover:border-white/20"
+                      ? "border-blue/50 bg-blue/5"
+                      : "border-border hover:border-white/20"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={selectedMultiplierIds.includes(m.id)}
                     onChange={() => toggleMultiplier(m.id)}
-                    className="accent-sqe-blue"
+                    className="accent-blue"
                   />
                   <div className="min-w-0">
                     <p className="text-sm text-white font-medium">{m.name}</p>
@@ -264,7 +264,7 @@ export default function CreateEstimateForm({
                 </div>
               );
             })}
-            <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-sqe-border">
+            <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-border">
               <span>Total</span>
               <span className="font-mono gradient-text">{formatIDR(total)}</span>
             </div>

@@ -32,7 +32,7 @@ export default async function EstimateDetailPage({
   const approvers = estimate.status === "draft" ? await usersApi.listApprovers().catch(() => []) : [];
 
   return (
-    <div className="min-h-screen bg-sqe-navy">
+    <div className="min-h-screen bg-navy">
       <Navbar user={user} />
       <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link
@@ -90,13 +90,13 @@ export default async function EstimateDetailPage({
         )}
 
         <div className="card mb-5">
-          <div className="px-5 py-3 border-b border-sqe-border">
+          <div className="px-5 py-3 border-b border-border">
             <h2 className="text-xs font-semibold text-white/30 uppercase tracking-widest">Line Items</h2>
           </div>
           <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[560px]">
             <thead>
-              <tr className="border-b border-sqe-border text-white/30 text-xs uppercase tracking-wide">
+              <tr className="border-b border-border text-white/30 text-xs uppercase tracking-wide">
                 <th className="px-5 py-3 text-left font-medium">Role</th>
                 <th className="px-5 py-3 text-left font-medium">Seniority</th>
                 <th className="px-5 py-3 text-right font-medium">Hours</th>
@@ -108,7 +108,7 @@ export default async function EstimateDetailPage({
               {estimate.line_items.map((li, i) => (
                 <tr
                   key={li.id}
-                  className={i < estimate.line_items.length - 1 ? "border-b border-sqe-border" : ""}
+                  className={i < estimate.line_items.length - 1 ? "border-b border-border" : ""}
                 >
                   <td className="px-5 py-3 text-white">{li.role_name}</td>
                   <td className="px-5 py-3 text-white/50 capitalize">{li.seniority}</td>
@@ -134,7 +134,7 @@ export default async function EstimateDetailPage({
             {estimate.applied_multipliers.map((m) => (
               <div
                 key={m.id}
-                className="flex justify-between text-sm py-1.5 border-b border-sqe-border last:border-0"
+                className="flex justify-between text-sm py-1.5 border-b border-border last:border-0"
               >
                 <span className="text-white/50">Multiplier #{m.multiplier_id}</span>
                 <span
@@ -156,7 +156,7 @@ export default async function EstimateDetailPage({
               <span>Subtotal</span>
               <span className="font-mono">{formatIDR(estimate.subtotal_idr)}</span>
             </div>
-            <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-sqe-border">
+            <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-border">
               <span>Total</span>
               <span className="font-mono gradient-text">{formatIDR(estimate.total_idr)}</span>
             </div>

@@ -9,7 +9,7 @@ export default async function AdminUsersPage() {
   const users = await usersApi.list();
 
   return (
-    <div className="flex min-h-screen flex-col bg-sqe-navy">
+    <div className="flex min-h-screen flex-col bg-navy">
       <Navbar user={user} />
       <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8">

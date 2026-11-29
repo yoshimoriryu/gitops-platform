@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   const estimates = await estimatesApi.list();
 
   return (
-    <div className="flex min-h-screen flex-col bg-sqe-navy">
+    <div className="flex min-h-screen flex-col bg-navy">
       <Navbar user={user} />
       <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
             <p className="text-white/30 text-sm">No estimates yet.</p>
             <Link
               href="/estimates/new"
-              className="mt-4 inline-block text-sm text-sqe-blue hover:underline"
+              className="mt-4 inline-block text-sm text-blue hover:underline"
             >
               Create your first estimate →
             </Link>
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
           <div className="card overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead>
-                <tr className="border-b border-sqe-border text-white/30 text-xs uppercase tracking-wide">
+                <tr className="border-b border-border text-white/30 text-xs uppercase tracking-wide">
                   <th className="px-5 py-3 text-left font-medium">Project</th>
                   <th className="px-5 py-3 text-left font-medium">Client</th>
                   <th className="px-5 py-3 text-left font-medium">Status</th>
@@ -60,13 +60,13 @@ export default async function DashboardPage() {
                   <tr
                     key={e.id}
                     className={`hover:bg-white/3 transition-colors ${
-                      i < estimates.length - 1 ? "border-b border-sqe-border" : ""
+                      i < estimates.length - 1 ? "border-b border-border" : ""
                     }`}
                   >
                     <td className="px-5 py-4">
                       <Link
                         href={`/estimates/${e.id}`}
-                        className="font-medium text-white hover:text-sqe-blue transition-colors"
+                        className="font-medium text-white hover:text-blue transition-colors"
                       >
                         {e.project_name}
                       </Link>

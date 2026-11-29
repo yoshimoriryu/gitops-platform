@@ -8,7 +8,7 @@ export default async function RootPage() {
   if (user) redirect(homePathFor(user.role));
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-sqe-navy text-white">
+    <main className="relative min-h-screen overflow-hidden bg-navy text-white">
       <LightStreaks />
 
       <div className="relative z-10 flex min-h-screen flex-col">
@@ -46,7 +46,7 @@ export default async function RootPage() {
 
         <section
           id="features"
-          className="relative border-t border-sqe-border bg-black/30 px-6 py-20 backdrop-blur sm:px-10 lg:px-16"
+          className="relative border-t border-border bg-black/30 px-6 py-20 backdrop-blur sm:px-10 lg:px-16"
         >
           <div className="mx-auto max-w-6xl">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/40">
@@ -216,8 +216,8 @@ function CheckIcon() {
 function LightStreaks() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -top-40 left-1/2 h-[700px] w-[700px] -translate-x-1/2 rounded-full bg-sqe-purple/20 blur-[140px]" />
-      <div className="absolute -bottom-60 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-sqe-blue/15 blur-[160px]" />
+      <div className="absolute -top-40 left-1/2 h-[700px] w-[700px] -translate-x-1/2 rounded-full bg-purple/20 blur-[140px]" />
+      <div className="absolute -bottom-60 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-blue/15 blur-[160px]" />
     </div>
   );
 }

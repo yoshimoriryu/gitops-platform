@@ -61,11 +61,11 @@ export default function EstimateActions({
                 onChange={(e) => setSelectedApproverId(Number(e.target.value))}
                 className="input"
               >
-                <option value="" className="bg-sqe-navy">
+                <option value="" className="bg-navy">
                   — choose approver —
                 </option>
                 {approvers.map((a) => (
-                  <option key={a.id} value={a.id} className="bg-sqe-navy">
+                  <option key={a.id} value={a.id} className="bg-navy">
                     {a.name ?? a.email}
                   </option>
                 ))}

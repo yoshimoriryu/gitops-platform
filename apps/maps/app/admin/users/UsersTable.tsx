@@ -8,8 +8,8 @@ import { addUserAction, deleteUserAction, updateRoleAction } from "./actions";
 const ROLES: Role[] = ["admin", "pm", "approver"];
 
 const ROLE_STYLE: Record<Role, string> = {
-  admin: "bg-sqe-purple/10 text-sqe-purple border border-sqe-purple/20",
-  pm: "bg-sqe-blue/10 text-sqe-blue border border-sqe-blue/20",
+  admin: "bg-purple/10 text-purple border border-purple/20",
+  pm: "bg-blue/10 text-blue border border-blue/20",
   approver: "bg-yellow-500/10 text-yellow-300 border border-yellow-500/20",
 };
 
@@ -91,7 +91,7 @@ export default function UsersTable({ users }: { users: User[] }) {
             onChange={(e) => setAddRole(e.target.value as Role)}
           >
             {ROLES.map((r) => (
-              <option key={r} value={r} className="bg-sqe-navy">
+              <option key={r} value={r} className="bg-navy">
                 {r}
               </option>
             ))}
@@ -108,7 +108,7 @@ export default function UsersTable({ users }: { users: User[] }) {
       <div className="card overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
           <thead>
-            <tr className="border-b border-sqe-border text-white/30 text-xs uppercase tracking-wide">
+            <tr className="border-b border-border text-white/30 text-xs uppercase tracking-wide">
               <th className="px-5 py-3 text-left font-medium">Email</th>
               <th className="px-5 py-3 text-left font-medium">Name</th>
               <th className="px-5 py-3 text-left font-medium">Role</th>
@@ -121,7 +121,7 @@ export default function UsersTable({ users }: { users: User[] }) {
               <tr
                 key={u.id}
                 className={`hover:bg-white/3 transition-colors ${
-                  i < users.length - 1 ? "border-b border-sqe-border" : ""
+                  i < users.length - 1 ? "border-b border-border" : ""
                 }`}
               >
                 <td className="px-5 py-4 text-white/70">{u.email}</td>
@@ -135,7 +135,7 @@ export default function UsersTable({ users }: { users: User[] }) {
                         className="input py-1 text-xs"
                       >
                         {ROLES.map((r) => (
-                          <option key={r} value={r} className="bg-sqe-navy">
+                          <option key={r} value={r} className="bg-navy">
                             {r}
                           </option>
                         ))}
@@ -143,7 +143,7 @@ export default function UsersTable({ users }: { users: User[] }) {
                       <button
                         onClick={() => handleEditSave(u.id)}
                         disabled={pending}
-                        className="text-xs text-sqe-blue hover:underline"
+                        className="text-xs text-blue hover:underline"
                       >
                         Save
                       </button>

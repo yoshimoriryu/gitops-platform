@@ -28,7 +28,7 @@ export default async function ApprovalsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-sqe-navy">
+    <div className="min-h-screen bg-navy">
       <Navbar user={user} />
       <div className="max-w-6xl mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8">
@@ -46,7 +46,7 @@ export default async function ApprovalsPage() {
           <div className="card overflow-x-auto">
             <table className="w-full text-sm min-w-[600px]">
               <thead>
-                <tr className="border-b border-sqe-border text-white/30 text-xs uppercase tracking-wide">
+                <tr className="border-b border-border text-white/30 text-xs uppercase tracking-wide">
                   <th className="px-5 py-3 text-left font-medium">Estimate</th>
                   <th className="px-5 py-3 text-left font-medium">Status</th>
                   <th className="px-5 py-3 text-left font-medium">Received</th>
@@ -59,7 +59,7 @@ export default async function ApprovalsPage() {
                   <tr
                     key={a.id}
                     className={`hover:bg-white/3 transition-colors ${
-                      i < approvals.length - 1 ? "border-b border-sqe-border" : ""
+                      i < approvals.length - 1 ? "border-b border-border" : ""
                     }`}
                   >
                     <td className="px-5 py-4 font-medium text-white">Estimate #{a.estimate_id}</td>
@@ -77,7 +77,7 @@ export default async function ApprovalsPage() {
                     <td className="px-5 py-4 text-right">
                       <Link
                         href={`/approvals/${a.id}`}
-                        className="text-xs text-sqe-blue hover:underline"
+                        className="text-xs text-blue hover:underline"
                       >
                         Review →
                       </Link>

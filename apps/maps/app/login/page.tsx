@@ -8,10 +8,10 @@ export default async function LoginPage() {
   const user = await getOptionalUser();
   if (user) redirect(homePathFor(user.role));
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-sqe-navy text-white">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-navy text-white">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-sqe-purple/15 blur-[140px]" />
-        <div className="absolute -bottom-40 -right-20 h-[500px] w-[500px] rounded-full bg-sqe-blue/15 blur-[160px]" />
+        <div className="absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-purple/15 blur-[140px]" />
+        <div className="absolute -bottom-40 -right-20 h-[500px] w-[500px] rounded-full bg-blue/15 blur-[160px]" />
       </div>
 
       <header className="relative z-10 px-6 py-6 sm:px-10 lg:px-16">

@@ -29,7 +29,7 @@ export default async function ApprovalDetailPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-sqe-navy">
+    <div className="min-h-screen bg-navy">
       <Navbar user={user} />
       <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Link
@@ -53,7 +53,7 @@ export default async function ApprovalDetailPage({
         {estimate && (
           <>
             <div className="card mb-5">
-              <div className="px-5 py-3 border-b border-sqe-border">
+              <div className="px-5 py-3 border-b border-border">
                 <h2 className="text-xs font-semibold text-white/30 uppercase tracking-widest">
                   Line Items
                 </h2>
@@ -61,7 +61,7 @@ export default async function ApprovalDetailPage({
               <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[560px]">
                 <thead>
-                  <tr className="border-b border-sqe-border text-white/30 text-xs uppercase tracking-wide">
+                  <tr className="border-b border-border text-white/30 text-xs uppercase tracking-wide">
                     <th className="px-5 py-3 text-left font-medium">Role</th>
                     <th className="px-5 py-3 text-left font-medium">Seniority</th>
                     <th className="px-5 py-3 text-right font-medium">Hours</th>
@@ -73,7 +73,7 @@ export default async function ApprovalDetailPage({
                   {estimate.line_items.map((li, i) => (
                     <tr
                       key={li.id}
-                      className={i < estimate.line_items.length - 1 ? "border-b border-sqe-border" : ""}
+                      className={i < estimate.line_items.length - 1 ? "border-b border-border" : ""}
                     >
                       <td className="px-5 py-3 text-white">{li.role_name}</td>
                       <td className="px-5 py-3 text-white/50 capitalize">{li.seniority}</td>
@@ -97,7 +97,7 @@ export default async function ApprovalDetailPage({
                   <span>Subtotal</span>
                   <span className="font-mono">{formatIDR(estimate.subtotal_idr)}</span>
                 </div>
-                <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-sqe-border">
+                <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-border">
                   <span>Total</span>
                   <span className="font-mono gradient-text">{formatIDR(estimate.total_idr)}</span>
                 </div>
@@ -135,7 +135,7 @@ export default async function ApprovalDetailPage({
             <h2 className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-3">
               Audit Log
             </h2>
-            <div className="card divide-y divide-sqe-border">
+            <div className="card divide-y divide-border">
               {auditLog.map((log) => (
                 <div key={log.id} className="flex items-start gap-4 px-5 py-3 text-sm">
                   <span className="text-white/25 text-xs mt-0.5 shrink-0 w-24">

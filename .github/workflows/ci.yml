@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  KUBECONFORM_VERSION: v0.8.0
+
+jobs:
+  helm:
+    name: helm (lint + template + kubeconform)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.2.4
+
+      - name: Install kubeconform
+        run: |
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Lint and render the umbrella chart for every environment
+        # The chart carries no environment facts, so each run needs an env
+        # values file. Gateway API kinds have no bundled schema and are skipped.
+        working-directory: helm
+        run: |
+          set -euo pipefail
+          helm dependency build .
+          for env in dev staging production; do
+            echo "::group::$env"
+            helm lint . -f "../platform/envs/$env/procal-values.yaml"
+            helm template procal . -f "../platform/envs/$env/procal-values.yaml" \
+              | kubeconform -strict -ignore-missing-schemas -summary
+            echo "::endgroup::"
+          done
+
+  manifests:
+    name: kubeconform (kubernetes/ and platform/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Validate raw manifests
+        run: find kubernetes -name '*.yaml' -print0 | xargs -0 kubeconform -strict -ignore-missing-schemas -summary
+
+      - name: Validate Argo CD config
+        # Application is a CRD with no bundled schema, so it is skipped.
+        # The per-environment values files are Helm input, not manifests.
+        run: kubeconform -strict -ignore-missing-schemas -summary platform/apps platform/base platform/bootstrap platform/platform
+
+  boots:
+    name: boots (go vet + go test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/boots/go.mod
+
+      - name: Vet and test
+        working-directory: apps/boots
+        run: |
+          go vet ./...
+          go test -race ./...
+
+  dora:
+    name: dora (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and test
+        # The suite runs against in-memory SQLite with AWS calls mocked.
+        working-directory: apps/dora
+        run: |
+          pip install -q -r requirements.txt
+          pytest -q
+
+  maps:
+    name: maps (tsc + vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/maps/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install, type-check and test
+        working-directory: apps/maps
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec tsc --noEmit
+          pnpm test
+
+  gitleaks:
+    name: gitleaks (full history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan git history
+        # Pinned image in git mode: no licence key needed. Picks up .gitleaks.toml.
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            zricethezav/gitleaks:v8.30.1 git /repo --no-banner --redact

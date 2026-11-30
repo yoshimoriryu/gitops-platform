@@ -12,6 +12,9 @@ spec:
       port: {{ .Values.service.port }}
       targetPort: {{ .Values.containerPort.name }}
       protocol: TCP
+      {{- with .Values.service.nodePort }}
+      nodePort: {{ . }}
+      {{- end }}
   selector:
     {{- include "shared.selectorLabels" . | nindent 4 }}
 {{- end }}

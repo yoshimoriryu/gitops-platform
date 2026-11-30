@@ -39,6 +39,29 @@ Built with my teammates Elian Richard and Djie Valencia Santoso. We worked on co
 
 The platform half (`helm/`, `kubernetes/`, `platform/`) is the work of all three of us. The application source (`boots`, `dora`, `maps`) came with the programme; we built the platform that ships and runs it.
 
+## Run it locally
+
+With Docker, [kind](https://kind.sigs.k8s.io/), `kubectl` and `helm` installed:
+
+```bash
+make demo         # kind cluster, images built and loaded, chart installed (about 3 minutes)
+make demo-smoke   # waits for every pod, then GET /api/health and /api/v1/ready through maps to dora
+make demo-down    # delete the cluster
+```
+
+maps is then on <http://localhost:30080>. The chart targets EKS, so [`demo/`](demo) swaps the AWS parts for local stand-ins and leaves `platform/envs/` untouched:
+
+| On EKS | In the demo |
+|---|---|
+| ALB / Gateway API | maps Service as a NodePort (`30080`), mapped to the host by `demo/kind-config.yaml` |
+| RDS | Postgres Deployment in `demo/deps.yaml` |
+| SQS | ElasticMQ in `demo/deps.yaml` |
+| Secrets Manager | a throwaway `procal-demo` Secret from `demo/up.sh`; dora and boots read secrets from env first |
+| SES / SMTP | not contacted until a mail is sent |
+| ECR images | built from `apps/` and loaded with `kind load` |
+
+`make demo` installs the chart with `helm` and `demo/values-kind.yaml`, because Argo CD cannot clone this repository while it is private. That is also what the `kind-demo` CI job runs. To have Argo CD do the sync instead, run `make demo-argocd`. It installs Argo CD v3.6.3 and applies `demo/argocd-application.yaml`, which points at `demo/values-kind.yaml` on the branch you are on. That works once the repository is public, or while it is private if you give Argo CD a read token: `DEMO_REPO_TOKEN=<token> make demo-argocd`. `DEMO_REPO_URL` and `DEMO_REVISION` override the repository and branch.
+
 ## History and placeholders
 
 This code was imported from six private repositories as a single commit. Commits on the main branches were 34 (`boots`), 19 (`dora`), 28 (`maps`), 42 (`helm`) and 26 (`platform`, originally `infra-config`), between 29 July and 8 September 2026. The `kubernetes` repository had 1 commit on its main branch and 19 across its branches; `kubernetes/` here is the Ingress-based EKS branch.
@@ -65,5 +88,6 @@ Treat the code as reference material, not something that applies as-is.
 - `dora`: `pytest`, against in-memory SQLite with the AWS calls mocked.
 - `maps`: `tsc --noEmit` and `vitest`.
 - `gitleaks` over the full git history, in git mode with a pinned image.
+- `kind-demo`: runs `make demo` and `make demo-smoke` on a kind cluster (see above).
 
-No job needs AWS credentials or a cluster.
+No job needs AWS credentials. Only `kind-demo` needs a cluster, and it creates its own.

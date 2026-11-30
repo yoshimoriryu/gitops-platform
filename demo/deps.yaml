@@ -1,0 +1,115 @@
+# Stand-ins for the AWS services the chart expects, so the three services can
+# start on a laptop: Postgres for RDS, ElasticMQ for SQS. Secrets Manager is not
+# needed (dora and boots read their secrets from env first) and SES/SMTP is not
+# contacted until a mail is sent. Local use only: data lives in emptyDir.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: procal
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: procal
+  labels: {app: postgres}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.4-alpine
+          ports:
+            - {name: pg, containerPort: 5432}
+          env:
+            - {name: POSTGRES_USER, value: dora}
+            - {name: POSTGRES_DB, value: dora}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: procal-demo, key: POSTGRES_PASSWORD}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "dora", "-d", "dora"]
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: procal
+spec:
+  selector: {app: postgres}
+  ports:
+    - {name: pg, port: 5432, targetPort: pg}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elasticmq-config
+  namespace: procal
+data:
+  elasticmq.conf: |
+    include classpath("application.conf")
+
+    node-address {
+      protocol = http
+      host = elasticmq
+      port = 9324
+      context-path = ""
+    }
+
+    queues {
+      boots-notifications {
+        defaultVisibilityTimeout = 30 seconds
+        receiveMessageWait = 20 seconds
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: elasticmq
+  namespace: procal
+  labels: {app: elasticmq}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: elasticmq}
+  template:
+    metadata:
+      labels: {app: elasticmq}
+    spec:
+      containers:
+        - name: elasticmq
+          image: softwaremill/elasticmq-native:1.7.1
+          ports:
+            - {name: sqs, containerPort: 9324}
+          readinessProbe:
+            tcpSocket: {port: sqs}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: config, mountPath: /opt/elasticmq.conf, subPath: elasticmq.conf, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: elasticmq-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticmq
+  namespace: procal
+spec:
+  selector: {app: elasticmq}
+  ports:
+    - {name: sqs, port: 9324, targetPort: sqs}
